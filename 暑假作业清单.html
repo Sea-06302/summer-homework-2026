@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏫 暑假作业 · 每日打卡</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;background:#f5f5f5;color:#333;padding:12px;max-width:540px;margin:0 auto;padding-bottom:80px}
+  h1{text-align:center;font-size:1.15em;margin-bottom:1px}
+  .sub{text-align:center;color:#888;font-size:0.68em;margin-bottom:6px}
+
+  .stats{display:flex;gap:4px;justify-content:center;margin-bottom:8px}
+  .stat{background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:4px 8px;text-align:center;flex:1}
+  .stat .n{font-size:1.2em;font-weight:bold;display:block}
+  .stat .l{font-size:0.55em;color:#999}
+  .stat.grn .n{color:#27ae60}
+  .stat.red .n{color:#e74c3c}
+
+  /* Calendar */
+  .cal-wrap{background:#fff;border-radius:10px;padding:10px 10px 4px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .cal-m{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .cal-m span{font-size:0.78em;font-weight:600;color:#555}
+  .cal-m small{font-size:0.62em;color:#aaa}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .cal .dn{text-align:center;font-size:0.55em;color:#bbb;padding:2px 0;font-weight:600}
+  .cal .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:0.72em;border-radius:50%;border:1.5px solid #eee;cursor:pointer;transition:all .1s;user-select:none;background:#fff;color:#333;position:relative}
+  .cal .d:active{transform:scale(.88)}
+  .cal .d.fy{color:#ddd;border-color:#f5f5f5;cursor:default}
+  .cal .d.fy:active{transform:none}
+  .cal .d.sel{border-color:#3498db;border-width:2.5px;font-weight:700;box-shadow:0 0 0 1px #3498db33}
+  .cal .d.grn{background:#27ae60;color:#fff;border-color:#27ae60}
+  .cal .d.grn.sel{border-color:#1e8449;box-shadow:0 0 0 2px #27ae6080}
+  .cal .d.yel{background:#f1c40f;color:#333;border-color:#f1c40f}
+  .cal .d.yel.sel{border-color:#d4ac0d;box-shadow:0 0 0 2px #f1c40f80}
+  .cal .d.tdy{border-width:2px;border-color:#e67e22}
+  .cal .d.tdy::after{content:'今';position:absolute;top:-5px;right:-5px;font-size:.45em;background:#e67e22;color:#fff;border-radius:8px;padding:0 4px;line-height:1.4}
+
+  /* Daily tasks */
+  .daily-wrap{background:#fff;border-radius:10px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+  .daily-hd{padding:10px 14px 6px;font-weight:600;font-size:.85em;color:#555}
+  .daily-hd span{font-size:.72em;color:#aaa;font-weight:400;margin-left:6px}
+  .daily-grp{padding:0 14px 6px}
+  .daily-grp:last-child{padding-bottom:10px}
+  .grp-hd{font-size:.68em;color:#888;font-weight:600;margin-bottom:2px;padding-top:6px;border-top:1px solid #f0f0f0}
+  .daily-grp:first-child .grp-hd{border-top:none}
+  .task{display:flex;align-items:center;gap:7px;padding:5px 0;font-size:.8em;line-height:1.35}
+  .task input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:#27ae60;cursor:pointer}
+  .task .lb{flex:1}
+  .task .lb.dn{color:#bbb;text-decoration:line-through}
+
+  .empty-day{text-align:center;padding:20px 14px;color:#ccc;font-size:.78em}
+
+  /* Long-term */
+  .lt-wrap{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .lt-hd{padding:10px 14px;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-weight:600;font-size:.82em;background:#fafafa;border-bottom:1px solid #f0f0f0}
+  .lt-hd .ar{margin-left:auto;font-size:.7em;transition:transform .2s}
+  .lt-hd .ar.op{transform:rotate(90deg)}
+  .lt-bd{padding:4px 14px 10px}
+  .lt-bd.hd{display:none}
+  .lt-bd .task{border-bottom:1px solid #f5f5f5}
+  .lt-bd .task:last-child{border-bottom:none}
+  .task .tag{font-size:.6em;background:#fff3cd;border-radius:4px;padding:0 6px;flex-shrink:0;color:#856404;white-space:nowrap}
+  .task .tag.urg{background:#f8d7da;color:#721c24}
+  .task .tag.grn{background:#d4edda;color:#155724}
+  .task .nt{display:block;font-size:.78em;color:#888;margin-top:3px;line-height:1.45;white-space:pre-wrap}
+
+  .btn-row{display:flex;gap:4px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+  .btn{padding:4px 10px;border:1px solid #ddd;border-radius:5px;background:#fff;cursor:pointer;font-size:.7em;color:#555;transition:all .1s}
+  .btn:active{background:#eee}
+  .btn.pri{background:#3498db;color:#fff;border-color:#3498db}
+  .btn.warn{background:#e74c3c;color:#fff;border-color:#e74c3c}
+
+  .ft{font-size:.65em;color:#ccc;text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+
+<h1>🏫 暑假作业</h1>
+<p class="sub">福山花园外国语小学 · 新二年级 · 2026暑期</p>
+
+<div class="stats">
+  <div class="stat"><span class="n" id="sTot">0</span><span class="l">总</span></div>
+  <div class="stat grn"><span class="n" id="sDone">0</span><span class="l">✓</span></div>
+  <div class="stat red"><span class="n" id="sPen">0</span><span class="l">待</span></div>
+  <div class="stat"><span class="n" id="sPct">0%</span><span class="l">进度</span></div>
+</div>
+
+<div class="btn-row">
+  <button class="btn pri" onclick="sv()">💾 保存</button>
+  <button class="btn warn" onclick="rs()">重置</button>
+</div>
+
+<div id="cal-wrap" class="cal-wrap"></div>
+<div id="daily-area" class="daily-wrap"></div>
+<div id="lt-area" class="lt-wrap"></div>
+<p class="ft">✅ 自动保存在手机 · 关闭不丢失</p>
+
+<script>
+// ---- Daily tasks definition ----
+const DAILY = [
+  {g:'📖 语文', items:[
+    {id:'r',label:'课外阅读 15-20分钟'},
+    {id:'w',label:'练字'},
+    {id:'m',label:'默写'},
+    {id:'c',label:'诵读古韵诗词'},
+  ]},
+  {g:'🇬🇧 英语', items:[
+    {id:'t',label:'课内朗读（每天1单元）'},
+    {id:'e',label:'拓展阅读'},
+    {id:'p',label:'Phonics 字母发音'},
+    {id:'z',label:'RAZ Decodable Books'},
+    {id:'s',label:'Spelling Bee 拼词'},
+  ]},
+  {g:'🏃 运动', items:[
+    {id:'j',label:'跳绳 1分30秒'},
+    {id:'b',label:'广播操'},
+    {id:'d',label:'体育锻炼 ≥30分钟'},
+    {id:'y',label:'无接触眼保健操'},
+  ]},
+];
+
+// ---- Long-term tasks ----
+const ONCE = [
+  {id:'ss',label:'🔴 四史学习章·领巾看浦东',
+   note:'①以家庭为单位参观浦东爱国主义教育基地/新时代文明实践点/儿童友好社区等\n②拍摄打卡全家福\n③写一句话心得（体现浦东活力与创新）\n④制作图文游记（心得+全家福）\n投稿至 siakaa@126.com\n邮件名：四史学习章+新二年级+班级姓名',
+   tag:'7月15日',urg:true},
+  {id:'xt',label:'🌸 小太阳章·我的情绪小怪兽',
+   note:'观察快乐、伤心、害怕、爱、平静、生气六种情绪\n用绘画形式呈现每种情绪对应的形象（自由创作形态、色彩）\n填写任务单上的姓名、班级、学号'},
+  {id:'ai',label:'🤖 AI畅想绘长卷',
+   note:'以"AI的畅想"为主题创作绘画\n高清扫描（JPG格式，300dpi）+ 创作过程佐证（草图、步骤图等）\n通过活动官方二维码在线投稿',
+   tag:'7月15日',urg:true},
+  {id:'jk',label:'🏃 健康达人章·投稿',
+   note:'将体育运动照片 + 花儿向阳任务单（我的情绪小怪兽）图片\n投稿至 siakaa@126.com\n邮件名：健康达人章+新二年级+班级姓名',
+   tag:'7月30日',urg:true},
+  {id:'gz',label:'🧹 小工匠章·家务劳动（二选一）',
+   note:'【选项A】书桌整理：分类→摆放→清洁→工具归位，完成自评和家长评价\n【选项B】水培植物种植：种植并观察生长过程\n拍照记录劳动成果，投稿至 siakaa@126.com\n邮件名：小工匠章+新二年级+班级姓名',
+   tag:'8月15日'},
+  {id:'yq',label:'🇨🇳 强国有我·艺起前行',
+   note:'摄影/短视频/征文/书画任选一种形式\n可选主题：①文传德润 ②强国艺行 ③洋泾筑美 ④个人感悟 ⑤城市书香\n8月10日前发至 yjsqxx1@163.com\n邮件标注：学校、班级、姓名、年龄、作品名、手机',
+   tag:'8月10日'},
+  {id:'ld',label:'🎙 领读洋泾·经典诵读',
+   note:'朗读素材可选：经典诗文/洋泾故事/个人感悟/精神力量\n【音频】3-8分钟，MP3格式，可配背景音乐\n【视频】3分钟以内，MP4格式，需脱稿出人像（二选一）\n发至 yjsqxx1@163.com（邮件名：学校+年级+姓名+家长手机+作品名）\n同步递交诵读作品WORD文件',
+   tag:'8月10日'},
+  {id:'ds',label:'📖 暑期读书活动',
+   note:'登录 www.co-library.com ：\n①在线科普阅读探究\n②读书征文（纪念建党105周年/长征胜利90周年，500-600字）\n③荐书活动（书名+作者+出版社+内容简介+读后感）\n④阅读与创作实践（诗歌/散文/摄影/书法/绘画）'},
+  {id:'sx1',label:'🔢 数学探究①·乐购寻数',
+   note:'和家人一起购物或旅行\n①分清元、角、分\n②记录消费清单（物品名称、数量、单价、总价）\n③参与结账付款\n④整理购物小票或手绘账单\n⑤写下数学发现'},
+  {id:'sx2',label:'🔢 数学探究②·数里寻趣',
+   note:'①选1-2本数学趣味绘本/课外读物\n②每日安排时间阅读\n③记录开始和结束时间，算每次阅读时长\n④摘抄或绘画记录有趣数学知识\n⑤写小感悟，可做小报推荐给同学'},
+  {id:'br',label:'🇬🇧 Book Reports 2-3张',
+   note:'从拓展阅读的故事中挑选最喜欢的故事\n完成读书报告（book report）2-3张\n开学交给老师'},
+  {id:'g1',label:'📜 梅花（王安石）'},
+  {id:'g2',label:'📜 小儿垂钓（胡令能）'},
+  {id:'g3',label:'📜 登鹳雀楼（王之涣）'},
+  {id:'g4',label:'📜 望庐山瀑布（李白）'},
+  {id:'g5',label:'📜 江雪（柳宗元）'},
+  {id:'g6',label:'📜 夜宿山寺（李白）'},
+  {id:'g7',label:'📜 敕勒歌（北朝民歌）'},
+];
+
+// ---- Storage ----
+const K = 'hw2026v3';
+function ld(){
+  try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}
+}
+function sv(silent){
+  const st=ld();
+  st.d=st.d||{};
+  // collect daily
+  document.querySelectorAll('#daily-area [data-dk]').forEach(el=>{
+    const [date,tid]=el.dataset.dk.split('|');
+    if(!st.d[date])st.d[date]={};
+    st.d[date][tid]=el.checked;
+  });
+  // collect once
+  document.querySelectorAll('#lt-area [data-ok]').forEach(el=>{
+    st[el.dataset.ok]=el.checked;
+  });
+  localStorage.setItem(K,JSON.stringify(st));
+  ua();
+  upCalColor(selDate);
+  if(!silent) tst('✅ 已保存');
+}
+function tst(t){
+  const d=document.createElement('div');d.textContent=t;
+  Object.assign(d.style,{position:'fixed',bottom:'60px',left:'50%',transform:'translateX(-50%)',background:'rgba(0,0,0,.75)',color:'#fff',padding:'6px 16px',borderRadius:'16px',fontSize:.78,fontSize:'0.78em',zIndex:999,transition:'opacity .3s'});
+  document.body.appendChild(d);
+  setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),300)},1200);
+}
+function rs(){if(!confirm('重置全部进度？'))return;localStorage.removeItem(K);location.reload()}
+
+// ---- Stats ----
+function ua(){
+  const st=ld();
+  const d=st.d||{};
+  let tot=0,don=0;
+  // daily: count all date-task combinations
+  for(const date in d){
+    for(const tid in d[date]){
+      tot++;
+      if(d[date][tid])don++;
+    }
+  }
+  // once
+  ONCE.forEach(o=>{
+    tot++;
+    if(st[o.id])don++;
+  });
+  document.getElementById('sTot').textContent=tot;
+  document.getElementById('sDone').textContent=don;
+  document.getElementById('sPen').textContent=tot-don;
+  document.getElementById('sPct').textContent=tot?Math.round(don/tot*100)+'%':'0%';
+}
+
+// ---- Update calendar color for a date ----
+function upCalColor(date){
+  const st=ld().d||{};
+  const el=document.querySelector(`.cal .d[data-date="${date}"]`);
+  if(!el)return;
+  el.classList.remove('grn','yel');
+  const dayTasks=st[date]||{};
+  let c=0,tt=0;
+  DAILY.forEach(gr=>gr.items.forEach(item=>{tt++;if(dayTasks[item.id])c++}));
+  if(tt>0&&c===tt)el.classList.add('grn');
+  else if(c>0)el.classList.add('yel');
+}
+
+// ---- Calendar ----
+let selDate = '2026-07-01';
+const Y=2026,M0=6; // July=6, Aug=7
+
+function renderCal(){
+  const wrap=document.getElementById('cal-wrap');
+  wrap.innerHTML='';
+  const st=ld().d||{};
+  const DAYS=['日','一','二','三','四','五','六'];
+
+  for(let mi=0;mi<2;mi++){
+    const m=M0+mi;
+    const first=new Date(Y,m,1);
+    const last=new Date(Y,m+1,0);
+    const today=new Date();
+
+    const mdiv=document.createElement('div');
+    const mhdr=document.createElement('div');
+    mhdr.className='cal-m';
+    mhdr.innerHTML=`<span>${mi===0?'7月':'8月'} ${Y}</span><small>${last.getDate()}天</small>`;
+    mdiv.appendChild(mhdr);
+
+    const g=document.createElement('div');g.className='cal';
+    DAYS.forEach(d=>{const e=document.createElement('div');e.className='dn';e.textContent=d;g.appendChild(e)});
+
+    for(let i=0;i<first.getDay();i++){const b=document.createElement('div');b.className='d fy';g.appendChild(b)}
+
+    for(let d=1;d<=last.getDate();d++){
+      const el=document.createElement('div');el.className='d';
+      el.textContent=d;
+      const ds=Y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      el.dataset.date=ds;
+
+      // color
+      if(st[ds]){
+        const tasks=st[ds];
+        let c=0,tt=0;
+        DAILY.forEach(gr=>gr.items.forEach(item=>{tt++;if(tasks[item.id])c++}));
+        if(tt>0&&c===tt)el.classList.add('grn');
+        else if(c>0)el.classList.add('yel');
+      }
+
+      // today
+      if(Y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate())el.classList.add('tdy');
+
+      // selected
+      if(ds===selDate)el.classList.add('sel');
+
+      // disable future (after Aug 31)
+      const dt=new Date(Y,m,d);
+      if(dt>new Date(2026,7,31))el.classList.add('fy');
+
+      el.addEventListener('click',()=>{
+        if(dt>new Date(2026,7,31))return;
+        selDate=ds;
+        document.querySelectorAll('.cal .d').forEach(e=>e.classList.remove('sel'));
+        el.classList.add('sel');
+        renderDaily();
+      });
+      g.appendChild(el);
+    }
+    mdiv.appendChild(g);
+    wrap.appendChild(mdiv);
+  }
+}
+
+// ---- Daily tasks for selected date ----
+function renderDaily(){
+  const area=document.getElementById('daily-area');
+  area.innerHTML='';
+  const st=ld().d||{};
+  const ds=selDate;
+  const dayTasks=st[ds]||{};
+
+  const hd=document.createElement('div');
+  hd.className='daily-hd';
+  hd.innerHTML=`📅 ${selDate} 的每日作业 <span>（共${DAILY.reduce((a,g)=>a+g.items.length,0)}项）</span>`;
+  area.appendChild(hd);
+
+  let hasAny=false;
+  DAILY.forEach(gr=>{
+    const gw=document.createElement('div');gw.className='daily-grp';
+    const gh=document.createElement('div');gh.className='grp-hd';gh.textContent=gr.g;
+    gw.appendChild(gh);
+    let hasInGroup=false;
+    gr.items.forEach(item=>{
+      const row=document.createElement('div');row.className='task';
+      const cb=document.createElement('input');cb.type='checkbox';
+      cb.dataset.dk=ds+'|'+item.id;
+      if(dayTasks[item.id])cb.checked=true;
+      const lb=document.createElement('span');lb.className='lb';
+      if(cb.checked)lb.classList.add('dn');
+      lb.textContent=item.label;
+      cb.addEventListener('change',()=>{lb.classList.toggle('dn',cb.checked);sv(true)});
+      row.appendChild(cb);row.appendChild(lb);
+      gw.appendChild(row);
+      hasAny=true;hasInGroup=true;
+    });
+    if(hasInGroup)area.appendChild(gw);
+  });
+
+  if(!hasAny){
+    // first time for this date, show empty state
+  }
+}
+
+// ---- Long-term ----
+function renderOnce(){
+  const wrap=document.getElementById('lt-area');
+  wrap.innerHTML='';
+  const st=ld();
+
+  const hd=document.createElement('div');hd.className='lt-hd';
+  hd.innerHTML=`<span>📋</span> 长期 · 单次作业 <span class="ar">▶</span>`;
+  hd.addEventListener('click',()=>{
+    hd.querySelector('.ar').classList.toggle('op');
+    bd.classList.toggle('hd');
+  });
+  wrap.appendChild(hd);
+
+  const bd=document.createElement('div');bd.className='lt-bd hd';
+  ONCE.forEach(o=>{
+    const row=document.createElement('div');row.className='task';
+    const cb=document.createElement('input');cb.type='checkbox';
+    cb.dataset.ok=o.id;
+    if(st[o.id])cb.checked=true;
+    const lb=document.createElement('span');lb.className='lb';
+    if(cb.checked)lb.classList.add('dn');
+    lb.textContent=o.label;
+    cb.addEventListener('change',()=>{lb.classList.toggle('dn',cb.checked);sv(true)});
+    row.appendChild(cb);row.appendChild(lb);
+    if(o.note){const nt=document.createElement('span');nt.className='nt';nt.textContent=o.note;lb.appendChild(nt)}
+    if(o.tag){
+      const tg=document.createElement('span');
+      tg.className='tag'+(o.urg?' urg':'');
+      tg.textContent='⏰ '+o.tag;
+      row.appendChild(tg);
+    }
+    bd.appendChild(row);
+  });
+  wrap.appendChild(bd);
+}
+
+// ---- Init ----
+renderCal();
+renderDaily();
+renderOnce();
+ua();
+
+// auto-save on any change
+document.addEventListener('change',()=>{});
+</script>
+</body>
+</html>

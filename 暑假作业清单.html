@@ -63,7 +63,7 @@
   .task .tag{font-size:.6em;background:#fff3cd;border-radius:4px;padding:0 6px;flex-shrink:0;color:#856404;white-space:nowrap}
   .task .tag.urg{background:#f8d7da;color:#721c24}
   .task .tag.grn{background:#d4edda;color:#155724}
-  .task .nt{display:block;font-size:.8em;color:#999;margin-top:1px;line-height:1.3}
+  .task .nt{display:block;font-size:.78em;color:#888;margin-top:3px;line-height:1.45;white-space:pre-wrap}
 
   .btn-row{display:flex;gap:4px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
   .btn{padding:4px 10px;border:1px solid #ddd;border-radius:5px;background:#fff;cursor:pointer;font-size:.7em;color:#555;transition:all .1s}
@@ -122,17 +122,34 @@ const DAILY = [
 
 // ---- Long-term tasks ----
 const ONCE = [
-  {id:'ss',label:'🔴 四史学习章·领巾看浦东',note:'参观浦东地标→拍全家福→写心得→做图文游记。投稿 siakaa@126.com',tag:'7月15日',urg:true},
-  {id:'xt',label:'🌸 小太阳章·我的情绪小怪兽',note:'六种情绪主题绘画，填写任务单'},
-  {id:'ai',label:'🤖 AI畅想绘长卷',note:'AI主题绘画，高清扫描在线投稿',tag:'7月15日',urg:true},
-  {id:'jk',label:'🏃 健康达人章·投稿',note:'运动照片+花儿向阳任务单投稿 siakaa@126.com',tag:'7月30日',urg:true},
-  {id:'gz',label:'🧹 小工匠章·家务劳动',note:'书桌整理或水培植物二选一，拍劳动照片投稿',tag:'8月15日'},
-  {id:'yq',label:'🇨🇳 强国有我·艺起前行',note:'摄影/短视频/征文/书画任选，投稿 yjsqxx1@163.com',tag:'8月10日'},
-  {id:'ld',label:'🎙 领读洋泾·经典诵读',note:'音频3-8min或视频3min内，投稿+WORD文件',tag:'8月10日'},
-  {id:'ds',label:'📖 暑期读书活动',note:'登录 www.co-library.com 参加阅读征文等活动'},
-  {id:'sx1',label:'🔢 数学探究①·乐购寻数',note:'购物记账、认识元角分、写数学发现'},
-  {id:'sx2',label:'🔢 数学探究②·数里寻趣',note:'数学绘本阅读、做小报'},
-  {id:'br',label:'🇬🇧 Book Reports 2-3张',note:'从拓展阅读故事中挑选完成'},
+  {id:'ss',label:'🔴 四史学习章·领巾看浦东',
+   note:'①以家庭为单位参观浦东爱国主义教育基地/新时代文明实践点/儿童友好社区等\n②拍摄打卡全家福\n③写一句话心得（体现浦东活力与创新）\n④制作图文游记（心得+全家福）\n投稿至 siakaa@126.com\n邮件名：四史学习章+新二年级+班级姓名',
+   tag:'7月15日',urg:true},
+  {id:'xt',label:'🌸 小太阳章·我的情绪小怪兽',
+   note:'观察快乐、伤心、害怕、爱、平静、生气六种情绪\n用绘画形式呈现每种情绪对应的形象（自由创作形态、色彩）\n填写任务单上的姓名、班级、学号'},
+  {id:'ai',label:'🤖 AI畅想绘长卷',
+   note:'以"AI的畅想"为主题创作绘画\n高清扫描（JPG格式，300dpi）+ 创作过程佐证（草图、步骤图等）\n通过活动官方二维码在线投稿',
+   tag:'7月15日',urg:true},
+  {id:'jk',label:'🏃 健康达人章·投稿',
+   note:'将体育运动照片 + 花儿向阳任务单（我的情绪小怪兽）图片\n投稿至 siakaa@126.com\n邮件名：健康达人章+新二年级+班级姓名',
+   tag:'7月30日',urg:true},
+  {id:'gz',label:'🧹 小工匠章·家务劳动（二选一）',
+   note:'【选项A】书桌整理：分类→摆放→清洁→工具归位，完成自评和家长评价\n【选项B】水培植物种植：种植并观察生长过程\n拍照记录劳动成果，投稿至 siakaa@126.com\n邮件名：小工匠章+新二年级+班级姓名',
+   tag:'8月15日'},
+  {id:'yq',label:'🇨🇳 强国有我·艺起前行',
+   note:'摄影/短视频/征文/书画任选一种形式\n可选主题：①文传德润 ②强国艺行 ③洋泾筑美 ④个人感悟 ⑤城市书香\n8月10日前发至 yjsqxx1@163.com\n邮件标注：学校、班级、姓名、年龄、作品名、手机',
+   tag:'8月10日'},
+  {id:'ld',label:'🎙 领读洋泾·经典诵读',
+   note:'朗读素材可选：经典诗文/洋泾故事/个人感悟/精神力量\n【音频】3-8分钟，MP3格式，可配背景音乐\n【视频】3分钟以内，MP4格式，需脱稿出人像（二选一）\n发至 yjsqxx1@163.com（邮件名：学校+年级+姓名+家长手机+作品名）\n同步递交诵读作品WORD文件',
+   tag:'8月10日'},
+  {id:'ds',label:'📖 暑期读书活动',
+   note:'登录 www.co-library.com ：\n①在线科普阅读探究\n②读书征文（纪念建党105周年/长征胜利90周年，500-600字）\n③荐书活动（书名+作者+出版社+内容简介+读后感）\n④阅读与创作实践（诗歌/散文/摄影/书法/绘画）'},
+  {id:'sx1',label:'🔢 数学探究①·乐购寻数',
+   note:'和家人一起购物或旅行\n①分清元、角、分\n②记录消费清单（物品名称、数量、单价、总价）\n③参与结账付款\n④整理购物小票或手绘账单\n⑤写下数学发现'},
+  {id:'sx2',label:'🔢 数学探究②·数里寻趣',
+   note:'①选1-2本数学趣味绘本/课外读物\n②每日安排时间阅读\n③记录开始和结束时间，算每次阅读时长\n④摘抄或绘画记录有趣数学知识\n⑤写小感悟，可做小报推荐给同学'},
+  {id:'br',label:'🇬🇧 Book Reports 2-3张',
+   note:'从拓展阅读的故事中挑选最喜欢的故事\n完成读书报告（book report）2-3张\n开学交给老师'},
   {id:'g1',label:'📜 梅花（王安石）'},
   {id:'g2',label:'📜 小儿垂钓（胡令能）'},
   {id:'g3',label:'📜 登鹳雀楼（王之涣）'},
@@ -340,6 +357,7 @@ function renderOnce(){
     lb.textContent=o.label;
     cb.addEventListener('change',()=>{lb.classList.toggle('dn',cb.checked);sv(true)});
     row.appendChild(cb);row.appendChild(lb);
+    if(o.note){const nt=document.createElement('span');nt.className='nt';nt.textContent=o.note;lb.appendChild(nt)}
     if(o.tag){
       const tg=document.createElement('span');
       tg.className='tag'+(o.urg?' urg':'');

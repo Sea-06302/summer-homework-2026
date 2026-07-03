@@ -31,7 +31,7 @@
   .cal .d.sel{border-color:#3498db;border-width:2.5px;font-weight:700;box-shadow:0 0 0 1px #3498db33}
   .cal .d.grn{background:#27ae60;color:#fff;border-color:#27ae60}
   .cal .d.grn.sel{border-color:#1e8449;box-shadow:0 0 0 2px #27ae6080}
-  .cal .d.yel{background:#f1c40f;color:#333;border-color:#f1c40f}
+  .cal .d.yel{color:#333;border-color:#f1c40f}
   .cal .d.yel.sel{border-color:#d4ac0d;box-shadow:0 0 0 2px #f1c40f80}
   .cal .d.tdy{border-width:2px;border-color:#e67e22}
   .cal .d.tdy::after{content:'今';position:absolute;top:-5px;right:-5px;font-size:.45em;background:#e67e22;color:#fff;border-radius:8px;padding:0 4px;line-height:1.4}
@@ -80,10 +80,10 @@
 <p class="sub">福山花园外国语小学 · 新二年级 · 2026暑期</p>
 
 <div class="stats">
-  <div class="stat"><span class="n" id="sTot">0</span><span class="l">总</span></div>
+  <div class="stat"><span class="n" id="sTot">0</span><span class="l">今日总</span></div>
   <div class="stat grn"><span class="n" id="sDone">0</span><span class="l">✓</span></div>
   <div class="stat red"><span class="n" id="sPen">0</span><span class="l">待</span></div>
-  <div class="stat"><span class="n" id="sPct">0%</span><span class="l">进度</span></div>
+  <div class="stat"><span class="n" id="sPct">0%</span><span class="l">今日进度</span></div>
 </div>
 
 <div class="btn-row">
@@ -110,13 +110,13 @@ const DAILY = [
     {id:'e',label:'拓展阅读'},
     {id:'p',label:'Phonics 字母发音'},
     {id:'z',label:'RAZ Decodable Books'},
-    {id:'s',label:'Spelling Bee 拼词'},
+    {id:'s5',label:'Spelling Bee 拼背5个单词',when:'weekday'},
+    {id:'sr',label:'Spelling Bee 复习本周单词',when:'weekend'},
   ]},
   {g:'🏃 运动', items:[
     {id:'j',label:'跳绳 1分30秒'},
     {id:'b',label:'广播操'},
     {id:'d',label:'体育锻炼 ≥30分钟'},
-    {id:'y',label:'无接触眼保健操'},
   ]},
 ];
 
@@ -191,39 +191,47 @@ function tst(t){
 function rs(){if(!confirm('重置全部进度？'))return;localStorage.removeItem(K);location.reload()}
 
 // ---- Stats ----
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function ua(){
-  const st=ld();
-  const d=st.d||{};
-  let tot=0,don=0;
-  // daily: count all date-task combinations
-  for(const date in d){
-    for(const tid in d[date]){
-      tot++;
-      if(d[date][tid])don++;
-    }
-  }
-  // once
-  ONCE.forEach(o=>{
-    tot++;
-    if(st[o.id])don++;
-  });
+  const st=ld().d||{};
+  const td=todayStr();
+  const dayTasks=st[td]||{};
+  const items=itemsForDate(td);
+  let tot=items.length,don=0;
+  items.forEach(item=>{if(dayTasks[item.id])don++});
   document.getElementById('sTot').textContent=tot;
   document.getElementById('sDone').textContent=don;
   document.getElementById('sPen').textContent=tot-don;
   document.getElementById('sPct').textContent=tot?Math.round(don/tot*100)+'%':'0%';
 }
 
-// ---- Update calendar color for a date ----
-function upCalColor(date){
+function isWeekend(ds){const d=new Date(ds);return d.getDay()===0||d.getDay()===6}
+function itemsForDate(ds){
+  const w=isWeekend(ds);
+  const out=[];
+  DAILY.forEach(gr=>gr.items.forEach(item=>{if(!item.when||(item.when==='weekday'&&!w)||(item.when==='weekend'&&w))out.push(item)}));
+  return out;
+}
+
+function setCalColor(el,date){
   const st=ld().d||{};
-  const el=document.querySelector(`.cal .d[data-date="${date}"]`);
-  if(!el)return;
   el.classList.remove('grn','yel');
   const dayTasks=st[date]||{};
-  let c=0,tt=0;
-  DAILY.forEach(gr=>gr.items.forEach(item=>{tt++;if(dayTasks[item.id])c++}));
-  if(tt>0&&c===tt)el.classList.add('grn');
-  else if(c>0)el.classList.add('yel');
+  const items=itemsForDate(date);
+  let c=0,tt=items.length;
+  items.forEach(item=>{if(dayTasks[item.id])c++});
+  el.style.background='';
+  if(tt>0&&c===tt){el.classList.add('grn')}
+  else if(c>0){
+    el.classList.add('yel');
+    el.style.background=`conic-gradient(#f1c40f 0deg ${Math.round(c/tt*360)}deg, #fff ${Math.round(c/tt*360)}deg 360deg)`;
+  }
+}
+
+// ---- Update calendar color for a date ----
+function upCalColor(date){
+  const el=document.querySelector(`.cal .d[data-date="${date}"]`);
+  if(el)setCalColor(el,date);
 }
 
 // ---- Calendar ----
@@ -260,13 +268,7 @@ function renderCal(){
       el.dataset.date=ds;
 
       // color
-      if(st[ds]){
-        const tasks=st[ds];
-        let c=0,tt=0;
-        DAILY.forEach(gr=>gr.items.forEach(item=>{tt++;if(tasks[item.id])c++}));
-        if(tt>0&&c===tt)el.classList.add('grn');
-        else if(c>0)el.classList.add('yel');
-      }
+      if(st[ds]) setCalColor(el,ds);
 
       // today
       if(Y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate())el.classList.add('tdy');
@@ -299,19 +301,20 @@ function renderDaily(){
   const st=ld().d||{};
   const ds=selDate;
   const dayTasks=st[ds]||{};
+  const items=itemsForDate(ds);
 
   const hd=document.createElement('div');
   hd.className='daily-hd';
-  hd.innerHTML=`📅 ${selDate} 的每日作业 <span>（共${DAILY.reduce((a,g)=>a+g.items.length,0)}项）</span>`;
+  hd.innerHTML=`📅 ${selDate} 的每日作业 <span>（共${items.length}项）</span>`;
   area.appendChild(hd);
 
-  let hasAny=false;
   DAILY.forEach(gr=>{
+    const grItems=gr.items.filter(item=>!item.when||(item.when==='weekday'&&!isWeekend(ds))||(item.when==='weekend'&&isWeekend(ds)));
+    if(!grItems.length)return;
     const gw=document.createElement('div');gw.className='daily-grp';
     const gh=document.createElement('div');gh.className='grp-hd';gh.textContent=gr.g;
     gw.appendChild(gh);
-    let hasInGroup=false;
-    gr.items.forEach(item=>{
+    grItems.forEach(item=>{
       const row=document.createElement('div');row.className='task';
       const cb=document.createElement('input');cb.type='checkbox';
       cb.dataset.dk=ds+'|'+item.id;
@@ -322,14 +325,9 @@ function renderDaily(){
       cb.addEventListener('change',()=>{lb.classList.toggle('dn',cb.checked);sv(true)});
       row.appendChild(cb);row.appendChild(lb);
       gw.appendChild(row);
-      hasAny=true;hasInGroup=true;
     });
-    if(hasInGroup)area.appendChild(gw);
+    area.appendChild(gw);
   });
-
-  if(!hasAny){
-    // first time for this date, show empty state
-  }
 }
 
 // ---- Long-term ----
